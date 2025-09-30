@@ -36,10 +36,7 @@ pub struct Option {
 }
 
 impl Option {
-    pub fn new(key: &str, label: &str) -> Self {
-        Self {
-            key: key.to_string(),
-            label: label.to_string(),
-        }
+    pub fn new(key: String, label: String) -> Self {
+        Self { key, label }
     }
 }

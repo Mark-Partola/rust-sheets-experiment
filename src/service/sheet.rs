@@ -1,6 +1,7 @@
 use google_sheets4::{self as sheets4, api::ValueRange};
 use sheets4::{Sheets, oauth2, oauth2::ServiceAccountAuthenticator};
 
+// is not secret
 const SPREADSHEET_ID: &str = "1wNtfNZLxNSzUmaXzSqnVf_8AzhTI5XK2lDZVoCcrWBA";
 
 pub struct Sheet {
@@ -49,6 +50,29 @@ impl Sheet {
                         .filter(|v| !v.is_empty())
                         .flatten()
                         .map(|v| v.as_str().unwrap().to_string())
+                        .collect::<Vec<_>>());
+                }
+
+                Ok(vec![])
+            }
+        };
+    }
+
+    pub async fn get_rows(&self, range: &str) -> Result<Vec<Vec<String>>, String> {
+        let result = self
+            .hub
+            .spreadsheets()
+            .values_get(SPREADSHEET_ID, range)
+            .doit()
+            .await;
+
+        return match result {
+            Err(err) => Err(err.to_string()),
+            Ok(result) => {
+                if let Some(values) = result.1.values {
+                    return Ok(values
+                        .iter()
+                        .map(|v| v.iter().map(|v| v.as_str().unwrap().to_string()).collect())
                         .collect::<Vec<_>>());
                 }
 
@@ -109,5 +133,19 @@ impl Sheet {
             Err(err) => Err(err.to_string()),
             Ok(_) => Ok(()),
         };
+    }
+
+    pub async fn clear_row(&self, row: u32) -> Result<(), String> {
+        return self
+            .update_row(
+                row,
+                vec![
+                    "".to_string(),
+                    "".to_string(),
+                    "".to_string(),
+                    "".to_string(),
+                ],
+            )
+            .await;
     }
 }
